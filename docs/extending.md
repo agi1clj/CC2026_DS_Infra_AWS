@@ -1,13 +1,13 @@
 # Extending the platform (P3 and beyond)
 
-Later project parts **add** services without restructuring what already works. P2 (data pipeline) is implemented: see [p2/student-walkthrough.md](p2/student-walkthrough.md). P3 is not.
+Later project parts **add** services without restructuring what already works. P2 (data pipeline) is implemented: see [p2/student-walkthrough.md](p2/student-walkthrough.md). P3 (Cognito) is implemented: see [p3/student-walkthrough.md](p3/student-walkthrough.md).
 
 | Later part | Azure (course) | AWS equivalent |
 |---|---|---|
 | P2 – data pipeline (**implemented**) | Blob Storage (bronze/silver/gold) | One S3 bucket, prefixes `bronze/`, `silver/`, `gold/` |
 | | Data Factory | Glue Python shell job, started by Lambda on an EventBridge S3 event |
 | | Logic App + Teams | Same Lambda posts an Adaptive Card to the Teams Workflows webhook (SSM SecureString) |
-| P3 – identity | Microsoft Entra ID sign-in | Amazon Cognito user pool + hosted login (OIDC) |
+| P3 – identity (**implemented**) | Microsoft Entra ID sign-in (blocked in the TUCN tenant: the Azure track uses Cognito by hand) | Amazon Cognito user pool + hosted login (OIDC), module `terraform/modules/cognito/` |
 
 ## Extension points
 
@@ -48,4 +48,4 @@ Rules for the pipeline:
 
 ## Cognito (P3) in short
 
-Create `aws_cognito_user_pool`, a public `aws_cognito_user_pool_client` (authorization code + PKCE, callback `https://<cloudfront>/`), and an `aws_cognito_user_pool_domain`. Pass the pool's issuer URL and client ID to the frontend as runtime config, and to the backend for JWT validation. If the course keeps both clouds, write the frontend against generic OIDC so Entra ID and Cognito are just two configurations.
+Module `terraform/modules/cognito/`: user pool (sign-in with email, no self sign-up, custom attribute `deviceId`), hosted UI domain, group `admin`, public app client (authorization code + PKCE, callbacks = app URL and `http://localhost:3000/`), and the demo users `admin@test.com` and `test@test.com` (only when the secret `DEMO_USER_PASSWORD` is set). The issuer, client ID and hosted UI URL reach both containers as `COGNITO_ISSUER`, `COGNITO_CLIENT_ID` and `COGNITO_DOMAIN`. The backend validates the ID token (signature, issuer, audience) and filters by `cognito:groups` and `custom:deviceId`. Both clouds use the same Cognito pool type, so the frontend and backend code is identical on the Azure track.
