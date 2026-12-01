@@ -53,6 +53,20 @@ resource "aws_iam_role_policy" "backend_reads_gold" {
   policy = data.aws_iam_policy_document.backend_reads_gold.json
 }
 
+# P3: Cognito user pool, hosted login and demo users. The app client redirects back to the app.
+module "cognito" {
+  source = "../../modules/cognito"
+
+  names              = module.naming.cognito_names
+  region             = var.aws_region
+  callback_urls      = ["${local.app_url}/", "http://localhost:3000/"]
+  demo_user_password = var.demo_user_password
+  demo_users = {
+    "admin@test.com" = { is_admin = true }
+    "test@test.com"  = { device_id = "device-001" }
+  }
+}
+
 module "cdn" {
   source = "../../modules/cdn"
   count  = var.enable_cdn ? 1 : 0
@@ -78,6 +92,12 @@ module "beanstalk" {
   environment_properties = {
     DATA_BUCKET = module.storage.name
     GOLD_PREFIX = "gold/latest/"
+
+    # P3: public identity settings (no secrets). The backend validates tokens with them,
+    # the frontend uses them for the hosted login.
+    COGNITO_ISSUER    = module.cognito.issuer
+    COGNITO_CLIENT_ID = module.cognito.client_id
+    COGNITO_DOMAIN    = module.cognito.hosted_ui_url
   }
 }
 

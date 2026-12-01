@@ -92,6 +92,8 @@ jobs:
       TF_VAR_enable_cdn: ${{ vars.ENABLE_CDN || 'true' }}
       # P2: Teams webhook URL (secret). Empty = no Teams notifications.
       TF_VAR_teams_webhook_url: ${{ secrets.TEAMS_WEBHOOK_URL }}
+      # P3: password of the demo users admin@test.com and test@test.com (secret). Empty = no users.
+      TF_VAR_demo_user_password: ${{ secrets.DEMO_USER_PASSWORD }}
       TF_IN_AUTOMATION: "true"
     steps:
       - uses: actions/checkout@v7
