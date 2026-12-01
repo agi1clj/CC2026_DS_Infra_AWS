@@ -14,6 +14,14 @@ variable "aws_region" {
   default     = "eu-central-1"
 }
 
+variable "demo_user_password" {
+  description = "Permanent password of the P3 demo users admin@test.com and test@test.com (min. 8 characters with upper, lower, digit, symbol). Empty = no demo users. Secret: set it in the git-ignored terraform.tfvars or the GitHub secret DEMO_USER_PASSWORD."
+  type        = string
+  default     = ""
+  sensitive   = true
+  nullable    = false
+}
+
 variable "enable_cdn" {
   description = "Put CloudFront in front of the load balancer (HTTPS). Set to false if CloudFront is blocked for a new account; the app is then served over plain HTTP."
   type        = bool

@@ -49,6 +49,16 @@ output "pipeline_names" {
   }
 }
 
+output "cognito_names" {
+  description = "Names of the P3 Cognito resources. The hosted UI domain prefix must be unique per region and must not contain aws, amazon or cognito."
+  value = {
+    user_pool   = "${local.name_base}-users"
+    client      = "${local.name_base}-spa"
+    domain      = "${local.name_base}-${var.aws_account_id}"
+    admin_group = "admin"
+  }
+}
+
 output "iam_role_prefix" {
   description = "Prefix of every IAM role, instance profile and policy the application Terraform creates (the Infra CI role may only manage these)."
   value       = "${local.name_base}-"

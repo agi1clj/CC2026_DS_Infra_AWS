@@ -38,6 +38,26 @@ output "eb_url" {
   value       = "http://${module.beanstalk.cname}"
 }
 
+output "cognito_user_pool_id" {
+  description = "Cognito user pool ID (console: Amazon Cognito, User pools)."
+  value       = module.cognito.user_pool_id
+}
+
+output "cognito_client_id" {
+  description = "Cognito app client ID for the frontend (public value)."
+  value       = module.cognito.client_id
+}
+
+output "cognito_issuer" {
+  description = "OIDC issuer URL of the user pool (backend token validation; open <issuer>/.well-known/openid-configuration)."
+  value       = module.cognito.issuer
+}
+
+output "cognito_hosted_ui_url" {
+  description = "Base URL of the Cognito hosted login pages."
+  value       = module.cognito.hosted_ui_url
+}
+
 output "ecr_repository_urls" {
   description = "ECR repository URLs by app."
   value       = module.container_registry.repository_urls

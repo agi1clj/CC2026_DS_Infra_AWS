@@ -46,6 +46,10 @@ mock_provider "aws" {
     defaults = { arn = "arn:aws:ssm:eu-central-1:123456789012:parameter/cc2026-agi-dev/teams-webhook-url" }
   }
 
+  mock_resource "aws_cognito_user_pool" {
+    defaults = { id = "eu-central-1_MockPool1" }
+  }
+
   mock_resource "aws_cloudfront_distribution" {
     defaults = { domain_name = "d111111abcdef8.cloudfront.net" }
   }
@@ -201,5 +205,42 @@ run "teams_webhook_is_stored_as_secure_string" {
   assert {
     condition     = module.data_pipeline.teams_enabled && length(module.data_pipeline.teams_parameter_names) == 1
     error_message = "A webhook URL must create the SSM SecureString parameter."
+  }
+}
+
+run "cognito_is_wired_to_the_containers" {
+  command = apply # against the mocked provider only
+
+  assert {
+    condition     = module.beanstalk.environment_properties.COGNITO_ISSUER == "https://cognito-idp.eu-central-1.amazonaws.com/eu-central-1_MockPool1"
+    error_message = "The containers need the Cognito issuer URL: ${module.beanstalk.environment_properties.COGNITO_ISSUER}"
+  }
+
+  assert {
+    condition     = contains(module.cognito.callback_urls, "${output.app_url}/")
+    error_message = "The app URL (with a trailing slash) must be a callback URL of the app client."
+  }
+
+  assert {
+    condition     = length(module.cognito.demo_users) == 0
+    error_message = "Without demo_user_password no demo user must be created."
+  }
+}
+
+run "demo_users_with_password" {
+  command = apply # against the mocked provider only
+
+  variables {
+    demo_user_password = "Test-Password-1"
+  }
+
+  assert {
+    condition     = length(module.cognito.demo_users) == 2 && module.cognito.admin_users == ["admin@test.com"]
+    error_message = "Expected two demo users, one of them in the admin group."
+  }
+
+  assert {
+    condition     = module.cognito.demo_users["test@test.com"] == "device-001"
+    error_message = "test@test.com must carry the deviceId claim device-001."
   }
 }
